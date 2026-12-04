@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flowchart Simulasi Pertumbuhan Strawberry</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#475569;
+  --term-f:#dcfce7; --term-s:#16a34a;
+  --proc-f:#dbeafe; --proc-s:#2563eb;
+  --io-f:#f3e8ff; --io-s:#9333ea;
+  --dec-f:#ffedd5; --dec-s:#ea580c;
+  --doc-f:#ccfbf1; --doc-s:#0d9488;
+  --conn-f:#e5e7eb; --conn-s:#6b7280;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f172a; --card:#1e293b; --ink:#e5e7eb; --muted:#94a3b8; --line:#94a3b8;
+    --term-f:#14532d; --proc-f:#1e3a8a; --io-f:#4c1d95; --dec-f:#7c2d12; --doc-f:#134e4a; --conn-f:#334155;
+    --term-s:#4ade80; --proc-s:#60a5fa; --io-s:#c084fc; --dec-s:#fb923c; --doc-s:#2dd4bf; --conn-s:#94a3b8;
+    color-scheme:dark;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:24px 16px 48px}
+header{text-align:center;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;background:var(--card);border-radius:14px;padding:12px;overflow-x:auto;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+svg{display:block;width:100%;min-width:760px;height:auto}
+.t{font-size:12.5px;fill:var(--ink);text-anchor:middle;font-weight:600}
+.lab{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.ln{stroke:var(--line);stroke-width:2;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:2px solid}
+.l1::before{background:var(--term-f);border-color:var(--term-s)}.l2::before{background:var(--proc-f);border-color:var(--proc-s)}
+.l3::before{background:var(--io-f);border-color:var(--io-s)}.l4::before{background:var(--dec-f);border-color:var(--dec-s)}
+.l5::before{background:var(--doc-f);border-color:var(--doc-s)}.l6::before{background:var(--conn-f);border-color:var(--conn-s);border-radius:50%!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flowchart — Simulasi Pertumbuhan Strawberry (60 Hari)</h1>
+  <p>3 variabel input · debounce 5 detik · loop biomassa hari 1→60</p>
+</header>
+<div class="wrap"><svg id="c" viewBox="0 0 1100 1270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart simulasi pertumbuhan strawberry"></svg></div>
+<div class="legend">
+  <span class="l1">Start/Stop</span><span class="l2">Proses</span><span class="l3">Input pengguna</span>
+  <span class="l4">Keputusan</span><span class="l5">Peringatan</span><span class="l6">A = kembali ke Event Listener</span>
+</div>
+<script>
+const S=document.getElementById('c');let h='';
+h+='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>';
+const tx=(cx,cy,L)=>{const a=L.split('|');return `<text class="t" x="${cx}" y="${cy-(a.length-1)*8+4.5}">`+a.map((s,i)=>`<tspan x="${cx}" dy="${i?16:0}">${s}</tspan>`).join('')+'</text>'};
+const sh=(k,s)=>`fill="var(--${k}-f)" stroke="var(--${k}-s)" stroke-width="2.5"${s||''}`;
+const term=(cx,y,w,hh,t)=>h+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="${hh}" rx="${hh/2}" ${sh('term')}/>`+tx(cx,y+hh/2,t);
+const proc=(cx,y,w,hh,t)=>h+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="${hh}" rx="6" ${sh('proc')}/>`+tx(cx,y+hh/2,t);
+const doc=(cx,y,w,hh,t)=>h+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="${hh}" rx="6" ${sh('doc')}/>`+tx(cx,y+hh/2,t);
+const io=(cx,y,w,hh,t)=>{const l=cx-w/2,r=cx+w/2;h+=`<polygon points="${l+16},${y} ${r+16},${y} ${r-16},${y+hh} ${l-16},${y+hh}" ${sh('io')}/>`+tx(cx,y+hh/2,t)};
+const dec=(cx,y,w,hh,t)=>h+=`<polygon points="${cx},${y} ${cx+w/2},${y+hh/2} ${cx},${y+hh} ${cx-w/2},${y+hh/2}" ${sh('dec')}/>`+tx(cx,y+hh/2,t);
+const conn=(cx,cy)=>h+=`<circle cx="${cx}" cy="${cy}" r="15" ${sh('conn')}/><text class="t" x="${cx}" y="${cy+4.5}">A</text>`;
+const ar=(p,end=true)=>h+=`<path class="ln" d="M${p.map(q=>q.join(' ')).join(' L')}"${end?' marker-end="url(#ah)"':''}/>`;
+const lab=(x,y,t,a='start')=>h+=`<text class="lab" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+
+const X=580;
+// alur utama
+term(X,20,120,42,'Start');
+proc(X,92,280,50,'Muat data kondisi optimal|& threshold (CSV/JSON)');
+proc(X,172,300,60,'Tampilkan UI:|animasi + grafik optimal|+ 3 slider + tombol Submit/Reset');
+conn(340,287);
+io(X,262,280,50,'Event Listener aktif|(menunggu aksi pengguna)');
+dec(X,342,220,110,'Aksi|pengguna?');
+ar([[X,62],[X,92]]);ar([[X,142],[X,172]]);ar([[X,232],[X,262]]);ar([[355,287],[432,287]]);ar([[X,312],[X,342]]);
+
+// cabang Slider
+ar([[X,452],[X,490]]);lab(X+10,476,'Slider digeser');
+dec(X,490,200,110,'Nilai dalam|batas aman?');
+ar([[480,545],[440,545]]);lab(460,533,'Tidak','middle');
+doc(365,510,150,70,'⚠ Pop-up alert:|variabel di luar|batas aman (blocking)');
+ar([[365,580],[365,610]]);conn(365,625);
+ar([[X,600],[X,630]]);lab(X+10,620,'Ya');
+proc(X,630,200,50,'Reset timer|debounce → 0');
+ar([[X,680],[X,710]]);
+proc(X,710,200,50,'Timer berjalan|(hitung mundur 5 detik)');
+ar([[X,760],[X,790]]);
+dec(X,790,240,110,'Slider digeser lagi|sebelum 5 detik?');
+ar([[700,845],[740,845],[740,655],[680,655]]);lab(710,838,'Ya');
+ar([[X,900],[X,930]]);lab(X+10,920,'Tidak (idle 5 detik)');
+proc(X,930,220,50,'Kirim 3 nilai variabel|ke Backend Python');
+ar([[X,980],[X,1010]]);
+proc(X,1010,280,90,'Backend Python:|normalisasi → faktor pertumbuhan|→ loop hari 1→60 → biomassa');
+ar([[X,1100],[X,1130]]);
+proc(X,1130,260,60,'Frontend update:|grafik biomassa preview|+ animasi strawberry');
+ar([[X,1190],[X,1210]]);conn(X,1225);
+
+// cabang Reset
+ar([[470,397],[135,397],[135,440]]);lab(300,389,'Reset ditekan','middle');
+proc(135,440,190,60,'Set semua slider|ke nilai optimal');
+ar([[135,500],[135,530]]);
+proc(135,530,190,60,'Update animasi|& grafik');
+ar([[135,590],[135,610]]);conn(135,625);
+
+// cabang Submit
+ar([[690,397],[960,397],[960,440]]);lab(825,389,'Submit ditekan','middle');
+proc(960,440,200,80,'Kalkulasi FINAL:|normalisasi → loop hari 1→60|→ biomassa + yield + tinggi');
+ar([[960,520],[960,550]]);
+proc(960,550,200,110,'OUTPUT FINAL:|• Estimasi yield (gram)|• Tinggi tanaman (cm)|• Grafik biomassa lengkap|• Animasi strawberry final');
+ar([[960,660],[960,690]]);
+term(960,690,120,42,'Stop');
+S.innerHTML=h;
+</script>
+</body>
+</html>

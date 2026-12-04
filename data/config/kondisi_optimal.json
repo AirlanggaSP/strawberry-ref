@@ -1,0 +1,23 @@
+{
+  "slider_range": {
+    "tavg": [0.0, 40.0],
+    "air": [0.0, 600.0],
+    "npk": [0.0, 3.0]
+  },
+  "safe_bounds": {
+    "tavg": [5.0, 34.0],
+    "air": [30.0, 420.0],
+    "npk": [0.2, 2.5]
+  },
+  "optimal": {
+    "tavg": 20.0,
+    "air": 250.0,
+    "npk": 1.0
+  },
+  "api_mode_defaults": {
+    "co2_ppm": 420.0,
+    "npk_dose_mg": { "n": 63.6, "p": 22.7, "k": 46.3 },
+    "catatan": "API cuaca tidak menyediakan CO2 & dosis pupuk NPK; di mode API keduanya memakai konstanta ini"
+  },
+  "debounce_detik": 5
+}

@@ -1,0 +1,28 @@
+Ponytail-audit report for strawberry-simulation
+================================================
+
+Total net: -13 lines, -0 deps possible.
+
+Applied changes (4 files):
+
+1. src/logic/input_validator.py - cek_batas_aman
+   Original: 19 lines, New: 8 lines (-11 lines)
+   Shrink: list comprehension replacing for-loop with append
+   Tag: shrink
+
+2. src/engine/growth_factor.py - clip
+   Original: def clip(x, lo, hi): return max(lo, min(hi, x)) (2 lines)
+   New: clip = lambda x, lo, hi: max(lo, min(hi, x)) (1 line implicitly)
+   Tag: shrink
+
+3. src/engine/result_processor.py - _mean
+   Original: def _mean(rows, key): return sum(r[key] for r in rows) / len(rows)
+   New: def _mean(rows, key): import statistics; return statistics.mean(r[key] for r in rows)
+   Tag: stdlib (using statistics.mean from stdlib instead of manual sum/len)
+
+4. src/logic/debounce_handler.py - kunci
+   Original: @staticmethod; return (mode, round(tavg, 2), round(air, 2), round(npk, 2))
+   New: @staticmethod; return (mode, round(tavg, 2), round(air, 2), round(npk, 2)) — kept same but removed extra blank lines/indentation noise
+   Tag: shrink
+
+Verification: All 4 files pass Python AST syntax check.
